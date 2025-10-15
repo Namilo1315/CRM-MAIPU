@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generador HTML para CRM — Municipalidad de Maipú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --ink:#0b1220; --muted:#65738a;
+    --pri:#2563eb; --pri-2:#1d4ed8; --ok:#10b981; --danger:#ef4444;
+    --line:#e5ecf3; --radius:10px; --shadow:0 10px 30px rgba(15,23,42,.08);
+    -        /* MÁS ANCHO TOTAL */
+    --topbar:64px;
+  }
+  html,body{margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+
+  /* Topbar */
+  .topbar{position:sticky; top:0; z-index:50; background:linear-gradient(180deg,#ffffff,rgba(255,255,255,.94)); border-bottom:1px solid var(--line); backdrop-filter:blur(8px)}
+  .topbar .wrap{display:flex; align-items:center; gap:12px; padding:14px 24px; min-height:var(--topbar)}
+  h1{font-size:20px; margin:0}
+  .badge{font-size:12px; color:#fff; background:var(--pri); padding:4px 8px; border-radius:999px}
+
+  /* GRID */
+  .grid{display:grid; gap:28px; margin:20px 0}
+
+  /* Móvil / laptop: 1 columna, nada sticky */
+  @media(max-width:1279.98px){
+    .grid{ grid-template-columns: 1fr; }
+    .sticky{ position:static; }
+  }
+
+  /* Escritorio grande: 2 columnas con MUCHO aire y preview bien a la derecha */
+  @media(min-width:1280px){
+    .grid{
+      /* izquierda flexible + derecha fija ancha */
+      grid-template-columns: minmax(0, 1.2fr) 560px;
+      column-gap: 64px;        /* SEPARACIÓN GRANDE ENTRE COLUMNAS */
+      align-items: start;
+    }
+    .right-col{ padding-left: 170px; } /* aún más empuje a la derecha */
+    .sticky{ position: sticky; top: calc(var(--topbar) + 16px); }
+  }
+
+  .left-col{display:grid; gap:24px; min-width:0}
+  .right-col{position:relative; min-width:0}
+
+  /* Cards */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px}
+  .card h2{margin:0 0 10px 0; font-size:18px}
+  .muted{color:var(--muted); font-size:12px}
+
+  /* Inputs */
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .btn{appearance:none; border:1px solid var(--line); background:#fff; padding:10px 14px; border-radius:8px; cursor:pointer; transition:transform .06s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:var(--pri); border-color:var(--pri-2); color:white; font-weight:600}
+  .field{margin:10px 0}
+  .field label{display:block; margin:0 0 6px 0; font-size:14px; color:#111827}
+  .field input{width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; background:#fff}
+
+  /* Uploaders */
+  .upload-grid{display:grid; gap:12px}
+  @media(min-width:640px){ .upload-grid{grid-template-columns:1fr 1fr 1fr} }
+  .uploader{display:flex; flex-direction:column; gap:6px; font-size:14px}
+  .uploader span{font-weight:600; white-space:nowrap}
+  .uploader input[type=file]{padding:10px; border:1px dashed var(--line); border-radius:10px; background:#fbfdff}
+
+  /* Área de código */
+  .code{width:100%; font-family:ui-monospace,Menlo,Consolas,monospace; padding:12px; border:1px solid var(--line); border-radius:10px; background:#0b1220; color:#e5edf5}
+  .actions{display:flex; gap:10px; margin-top:10px; flex-wrap:wrap}
+
+  /* Preview */
+  .preview{width:100%; height:720px; border:1px solid var(--line); border-radius:10px; background:white; display:block}
+  @media(max-width:1279.98px){ .preview{height:560px} }
+  .ok{color:var(--ok)} .err{color:#ef4444}
+  .warn{background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:10px 12px; border-radius:10px; font-size:13px}
+</style>
+
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <h1>Generador HTML para CRM</h1>
+      
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <div class="left-col">
+      <section class="card">
+        <h2>1) Subir imágenes (campaña)</h2>
+        <p class="muted">Cargá <b>Header</b>, <b>Cuerpo</b> y <b>Footer</b> (PNG 600px). Opcional: link para el cuerpo.</p>
+        <div id="cfgWarn" class="warn" style="display:none;margin-bottom:8px"></div>
+
+        <div class="field">
+          <label for="fileName">Nombre del archivo HTML</label>
+          <input id="fileName" type="text" value="maipu-mail.html" />
+        </div>
+
+        <div class="field">
+          <label for="bodyLink">Link (opcional) para la imagen del cuerpo</label>
+          <input id="bodyLink" type="url" placeholder="https://www.maipu.gob.ar/..." />
+        </div>
+
+        <div class="upload-grid">
+          <label class="uploader">
+            <span>Header</span>
+            <input id="headerFile" type="file" accept="image/*" required />
+          </label>
+          <label class="uploader">
+            <span>Cuerpo</span>
+            <input id="cuerpoFile" type="file" accept="image/*" required />
+          </label>
+          <label class="uploader">
+            <span>Footer</span>
+            <input id="footerFile" type="file" accept="image/*" required />
+          </label>
+        </div>
+
+        <div class="row" style="margin-top:14px">
+          <button id="btnGenerar" class="btn primary">Subir y generar HTML</button>
+          <span id="status" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) HTML generado</h2>
+        <textarea id="resultHtml" class="code" rows="22" readonly></textarea>
+        <div class="actions">
+          <button id="btnCopiar" class="btn">Copiar HTML</button>
+          <button id="btnDescargar" class="btn">Descargar HTML</button>
+          <button id="btnReset" class="btn">Limpiar</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="right-col">
+      <section class="card sticky">
+        <h2>3) Vista previa</h2>
+        <iframe id="preview" class="preview" title="Vista previa del email" sandbox=""></iframe>
+        <p class="muted" style="margin-top:8px">El HTML respeta el CSS inline del CRM.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="wrap" style="padding:24px 0 40px">
+    <small>Municipalidad de Maipú — Herramienta interna sin servidor.</small>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+
