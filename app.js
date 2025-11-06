@@ -237,6 +237,6 @@ showCfgWarning();
 setPreview(
   "<!doctype html><title>Vista previa</title>" +
   "<p style='font:14px system-ui;padding:16px;color:#65738a'>" +
-  "Subí una sola imagen (cuerpo completo) o Header+Cuerpo+Footer y luego hacé clic en “Subir y generar HTML”." +
+  "Aca se veran las img subidas en formato html." +
   "</p>"
 );
